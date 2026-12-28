@@ -205,7 +205,6 @@ func _show_ending() -> void:
 		crocodiles[player].active = false
 		_set_turn_color(player)
 		_count_label.position = _side_position(player) + Vector3.UP * 0.5
-		_count_label.modulate = Palette.PLAYERS[player]
 		_count_label.text = "0"
 		_count_label.visible = true
 		for index: int in crocodiles[player].pieces.size():
