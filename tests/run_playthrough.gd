@@ -71,6 +71,9 @@ func _play_game() -> void:
 			_touch(Vector3(_random.randf_range(-6.0, 3.4), 0.0, _random.randf_range(-3.0, 3.0)))
 			_check(_state() == state, "a tap during an animation changes nothing")
 			spam += 1
+			if _game._count_label.text == "3" and not seen.has("count"):
+				seen["count"] = true
+				await _shot("count")
 			if spam > 5000:
 				_check(false, "animation never ends")
 				return
