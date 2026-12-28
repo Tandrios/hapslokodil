@@ -1,10 +1,16 @@
 ## One tile. The animal sits on the underside until the tile turns over.
 extends Node3D
 
-const Palette := preload("res://scripts/view/palette.gd")
+const Rules := preload("res://scripts/rules/game_rules.gd")
 const AnimalData := preload("res://scripts/view/animal_data.gd")
 
-const SIZE: Vector3 = Vector3(1.52, 0.2, 1.62)
+const SIZE: Vector3 = Vector3(1.54, 0.2, 1.62)
+const BACK: PackedScene = preload("res://scenes/tiles/back.scn")
+const HABITATS: Dictionary[int, PackedScene] = {
+	Rules.Category.LAND: preload("res://scenes/tiles/land.scn"),
+	Rules.Category.WATER: preload("res://scenes/tiles/water.scn"),
+	Rules.Category.AIR: preload("res://scenes/tiles/air.scn"),
+}
 const FLIP_TIME: float = 0.45
 
 ## Moves gently to show that the tile can be tapped.
@@ -19,18 +25,16 @@ func setup(animal: AnimalData, index: int) -> void:
 	_time = index * 0.7
 	_body.position.y = SIZE.y / 2.0
 	add_child(_body)
-	_add_box(SIZE, Vector3.ZERO, Palette.TILE_BACK)
-	_add_box(Vector3(0.5, 0.04, 0.5), Vector3(0.0, SIZE.y / 2.0, 0.0), Palette.TILE_DOT)
-	_add_box(
-		Vector3(SIZE.x - 0.1, 0.04, SIZE.z - 0.1),
-		Vector3(0.0, -SIZE.y / 2.0, 0.0),
-		Palette.CATEGORIES[animal.category]
-	)
+	var back: Node3D = BACK.instantiate()
+	back.rotation.x = -PI / 2.0
+	_body.add_child(back)
+	# After turning over, the picture stands upright on the screen and faces the players.
+	var underside: Basis = Basis(Vector3.LEFT, Vector3.FORWARD, Vector3.DOWN)
+	var habitat: Node3D = HABITATS[animal.category].instantiate()
+	habitat.basis = underside
+	_body.add_child(habitat)
 	_model = animal.model.instantiate()
-	# After turning over, the animal stands upright on the screen and faces the players.
-	_model.transform = Transform3D(
-		Basis(Vector3.LEFT, Vector3.FORWARD, Vector3.DOWN), Vector3(0.0, -SIZE.y / 2.0, 0.0)
-	)
+	_model.transform = Transform3D(underside, Vector3(0.0, -SIZE.y / 2.0, 0.0))
 	_model.visible = false
 	_body.add_child(_model)
 
@@ -78,13 +82,3 @@ func _flip(angle: float) -> void:
 	tween.parallel().tween_property(_body, "rotation:z", angle, FLIP_TIME)
 	tween.tween_property(_body, "position:y", SIZE.y / 2.0, FLIP_TIME / 2.0)
 	await tween.finished
-
-
-func _add_box(size: Vector3, box_position: Vector3, color: Color) -> void:
-	var box: MeshInstance3D = MeshInstance3D.new()
-	var mesh: BoxMesh = BoxMesh.new()
-	mesh.size = size
-	box.mesh = mesh
-	box.material_override = Palette.material(color)
-	box.position = box_position
-	_body.add_child(box)

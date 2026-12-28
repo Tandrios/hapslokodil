@@ -5,30 +5,17 @@
 [ext_resource type="Texture2D" path="res://assets/icons/replay.svg" id="3"]
 [ext_resource type="Texture2D" path="res://assets/icons/settings.svg" id="4"]
 
+[ext_resource type="PackedScene" path="res://scenes/world/island.scn" id="island"]
+[ext_resource type="PackedScene" path="res://scenes/world/board.scn" id="board"]
+[ext_resource type="PackedScene" path="res://scenes/world/frame.scn" id="frame"]
+[ext_resource type="PackedScene" path="res://scenes/world/pad.scn" id="pad"]
+
 [sub_resource type="Environment" id="environment"]
 background_mode = 1
-background_color = Color(0.36, 0.76, 0.87, 1)
+background_color = Color(0.294, 0.651, 0.729, 1)
 ambient_light_source = 2
-ambient_light_color = Color(1, 1, 1, 1)
-ambient_light_energy = 0.22
-
-[sub_resource type="StandardMaterial3D" id="sand"]
-albedo_color = Color(0.96, 0.86, 0.62, 1)
-
-[sub_resource type="StandardMaterial3D" id="grass"]
-albedo_color = Color(0.72, 0.86, 0.53, 1)
-
-[sub_resource type="BoxMesh" id="island"]
-size = Vector3(13.2, 1, 6.7)
-
-[sub_resource type="BoxMesh" id="frame"]
-size = Vector3(7.06, 1, 5.62)
-
-[sub_resource type="BoxMesh" id="board"]
-size = Vector3(6.88, 1, 5.44)
-
-[sub_resource type="BoxMesh" id="pad"]
-size = Vector3(1.75, 0.04, 1.75)
+ambient_light_color = Color(0.933, 0.949, 1, 1)
+ambient_light_energy = 0.2
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1")
@@ -38,7 +25,9 @@ environment = SubResource("environment")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 8, 4)
-light_energy = 0.32
+light_color = Color(1, 0.945, 0.839, 1)
+light_energy = 0.36
+shadow_opacity = 0.7
 light_specular = 0.0
 shadow_enabled = true
 directional_shadow_mode = 0
@@ -51,30 +40,23 @@ projection = 1
 size = 6.4
 far = 40.0
 
-[node name="Island" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.56, 0)
-material_override = SubResource("sand")
-mesh = SubResource("island")
+[node name="Island" parent="." instance=ExtResource("island")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 
-[node name="Frame" type="MeshInstance3D" parent="."]
+[node name="Frame" parent="." instance=ExtResource("frame")]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.52, 0)
-mesh = SubResource("frame")
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 
-[node name="Board" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
-material_override = SubResource("grass")
-mesh = SubResource("board")
+[node name="Board" parent="." instance=ExtResource("board")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 
-[node name="PadLeft" type="MeshInstance3D" parent="."]
+[node name="PadLeft" parent="." instance=ExtResource("pad")]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.36, -0.04, 1)
-mesh = SubResource("pad")
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -4.36, 0, 1)
 
-[node name="PadRight" type="MeshInstance3D" parent="."]
+[node name="PadRight" parent="." instance=ExtResource("pad")]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.36, -0.04, 1)
-mesh = SubResource("pad")
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 4.36, 0, 1)
 
 [node name="Pieces" type="Node3D" parent="."]
 unique_name_in_owner = true

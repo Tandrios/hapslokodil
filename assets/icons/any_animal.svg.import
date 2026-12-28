@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://u26yvryx6gte"
-path="res://.godot/imported/rainbow.svg-10e0b1e18f3d829df9b3014f6792c9ee.ctex"
+uid="uid://dx4bkensoopqk"
+path="res://.godot/imported/any_animal.svg-c666d69287883adb150ad7d310727e91.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icons/rainbow.svg"
-dest_files=["res://.godot/imported/rainbow.svg-10e0b1e18f3d829df9b3014f6792c9ee.ctex"]
+source_file="res://assets/icons/any_animal.svg"
+dest_files=["res://.godot/imported/any_animal.svg-c666d69287883adb150ad7d310727e91.ctex"]
 
 [params]
 

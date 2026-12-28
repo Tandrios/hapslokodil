@@ -44,8 +44,8 @@ func _run() -> void:
 	await _play_game()
 	await _shot("end")
 	_check(_game.replay_button.visible, "replay button is visible")
-	_check(_game.crocodiles[0].has_crown() == _game.rules.winners().has(0), "crown of player 0")
-	_check(_game.crocodiles[1].has_crown() == _game.rules.winners().has(1), "crown of player 1")
+	_check(_game.crocodiles[0].has_medal() == _game.rules.winners().has(0), "medal of player 0")
+	_check(_game.crocodiles[1].has_medal() == _game.rules.winners().has(1), "medal of player 1")
 	var finished: Rules = _game.rules
 	_touch(Vector3(-5.8, 0.0, 0.0))
 	_check(_game.rules == finished, "only the replay button starts a new game")
@@ -71,6 +71,10 @@ func _play_game() -> void:
 			_touch(Vector3(_random.randf_range(-6.0, 3.4), 0.0, _random.randf_range(-3.0, 3.0)))
 			_check(_state() == state, "a tap during an animation changes nothing")
 			spam += 1
+			for face: Rules.Face in [Rules.Face.TOOTHACHE, Rules.Face.LAUGHING_CROCODILE]:
+				if _game.die.shown_face() == face and not seen.has("die_%d" % face):
+					seen["die_%d" % face] = true
+					await _shot("die_%s" % Rules.Face.keys()[face].to_lower())
 			if _game._count_label.text == "3" and not seen.has("count"):
 				seen["count"] = true
 				await _shot("count")
@@ -127,7 +131,7 @@ func _check_view() -> void:
 func _check_sizes() -> void:
 	var mm: float = SCREEN_HEIGHT_MM / root.get_visible_rect().size.y
 	var sizes: Dictionary[String, Array] = {
-		"tile": [_game.tiles[5].position, Vector2(1.52, 1.62)],
+		"tile": [_game.tiles[5].position, Vector2(1.54, 1.62)],
 		"die": [_game.die.position + Vector3.UP * 1.5, Vector2(1.7, 1.7)],
 		"parent button": [_game.parent_button.position, Vector2(1.7, 1.7)],
 	}

@@ -1,20 +1,14 @@
 ## The colours that carry meaning in the game.
 extends RefCounted
 
-const Rules := preload("res://scripts/rules/game_rules.gd")
+const CLAY: StandardMaterial3D = preload("res://assets/materials/clay.tres")
 
-const PLAYERS: Array[Color] = [Color("f0592b"), Color("8b5cd6")]
-## Same colours as the matching faces of the die.
-const CATEGORIES: Dictionary[int, Color] = {
-	Rules.Category.LAND: Color("5cb85c"),
-	Rules.Category.WATER: Color("3f9be0"),
-	Rules.Category.AIR: Color("ffd45c"),
-}
-const TILE_BACK: Color = Color("fff3dc")
-const TILE_DOT: Color = Color("e6cfa3")
+const PLAYERS: Array[Color] = [Color("e8622c"), Color("8b5cd6")]
+const FINISHED: Color = Color("f5b829")
 
 
+## The clay material in one colour, for white models.
 static func material(color: Color) -> StandardMaterial3D:
-	var result: StandardMaterial3D = StandardMaterial3D.new()
+	var result: StandardMaterial3D = CLAY.duplicate()
 	result.albedo_color = color
 	return result

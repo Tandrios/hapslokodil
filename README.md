@@ -18,6 +18,14 @@ Wijzig deze niet zonder overleg.
 
 `./test.sh` draait de tests van de spelregels en een simulatie van 1000 willekeurige spellen.
 
+## Modellen maken
+
+De tekeningen van alle modellen staan in `tools/art/art.gd`. Na een wijziging daarin:
+
+```bash
+godot --headless --path . --script res://tools/art/bake.gd
+```
+
 ## Bouwen
 
 `./build.sh` draait eerst de tests, maakt dan een ondertekende APK in `build/` en controleert de handtekening, het app-ID, de versie en dat er geen internetrecht in zit.

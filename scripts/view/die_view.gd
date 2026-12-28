@@ -3,7 +3,9 @@ extends Node3D
 
 const Rules := preload("res://scripts/rules/game_rules.gd")
 
-const SIZE: float = 1.5
+const BODY: PackedScene = preload("res://scenes/world/die.scn")
+const SIZE: float = 1.4
+const PICTURE_SIZE: float = 1.08
 const ROLL_TIME: float = 1.1
 const NORMALS: Dictionary[int, Vector3] = {
 	Rules.Face.LAND: Vector3.UP,
@@ -17,7 +19,7 @@ const TEXTURES: Dictionary[int, Texture2D] = {
 	Rules.Face.LAND: preload("res://assets/icons/land.svg"),
 	Rules.Face.WATER: preload("res://assets/icons/water.svg"),
 	Rules.Face.AIR: preload("res://assets/icons/air.svg"),
-	Rules.Face.RAINBOW: preload("res://assets/icons/rainbow.svg"),
+	Rules.Face.RAINBOW: preload("res://assets/icons/any_animal.svg"),
 	Rules.Face.LAUGHING_CROCODILE: preload("res://assets/icons/laughing_crocodile.svg"),
 	Rules.Face.TOOTHACHE: preload("res://assets/icons/toothache.svg"),
 }
@@ -32,19 +34,17 @@ var _time: float = 0.0
 func _ready() -> void:
 	_cube.position.y = SIZE / 2.0
 	add_child(_cube)
-	var body: MeshInstance3D = MeshInstance3D.new()
-	var box: BoxMesh = BoxMesh.new()
-	box.size = Vector3.ONE * SIZE
-	body.mesh = box
-	_cube.add_child(body)
+	_cube.add_child(BODY.instantiate())
 	var quad: QuadMesh = QuadMesh.new()
-	quad.size = Vector2.ONE * SIZE * 0.92
+	quad.size = Vector2.ONE * PICTURE_SIZE
 	for face: int in NORMALS:
 		var side: MeshInstance3D = MeshInstance3D.new()
 		var material: StandardMaterial3D = StandardMaterial3D.new()
 		material.albedo_texture = TEXTURES[face]
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		side.mesh = quad
 		side.material_override = material
+		side.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		side.transform = Transform3D(_face_basis(face), NORMALS[face] * (SIZE / 2.0 + 0.005))
 		_cube.add_child(side)
 	_cube.quaternion = _rotation_showing(Rules.Face.RAINBOW)

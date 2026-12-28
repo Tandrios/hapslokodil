@@ -16,8 +16,8 @@ const COLUMNS: int = 4
 const ROWS: int = 3
 const TILE_STEP: Vector2 = Vector2(1.72, 1.82)
 const VIEW_SIZE: Vector2 = Vector2(14.0, 6.4)
-const CROCODILE_X: float = 5.8
-const CROCODILE_Z: float = 3.15
+const CROCODILE_X: float = 5.68
+const CROCODILE_Z: float = 3.0
 const SIDE_X: float = 4.36
 const SIDE_Z: float = 1.0
 const TOUCH_SIZE: float = 1.7
@@ -40,8 +40,8 @@ var _settings: Settings
 var _parent_touch: int = -1
 var _parent_time: float = 0.0
 var _time: float = 0.0
-var _turn_material: StandardMaterial3D = StandardMaterial3D.new()
-var _pads: Array[MeshInstance3D] = []
+var _turn_material: StandardMaterial3D = Palette.material(Color.WHITE)
+var _pads: Array[Node3D] = []
 
 @onready var camera: Camera3D = %Camera
 @onready var replay_button: Node3D = %Replay
@@ -57,10 +57,11 @@ func _ready() -> void:
 	parent_panel.stealing_changed.connect(_on_stealing_changed)
 	get_viewport().size_changed.connect(_fit_camera)
 	_fit_camera()
-	(%Frame as MeshInstance3D).material_override = _turn_material
+	(%Frame.get_node(^"Mesh") as MeshInstance3D).material_override = _turn_material
 	_pads = [%PadLeft, %PadRight]
 	for player: int in Rules.PLAYER_COUNT:
-		_pads[player].material_override = Palette.material(Palette.PLAYERS[player])
+		var pad: MeshInstance3D = _pads[player].get_node(^"Mesh")
+		pad.material_override = Palette.material(Palette.PLAYERS[player])
 	start_game(first_seed if first_seed >= 0 else randi())
 
 
@@ -114,7 +115,7 @@ func start_game(game_seed: int) -> void:
 		tiles.append(tile)
 	for player: int in Rules.PLAYER_COUNT:
 		var crocodile: CrocodileView = CrocodileView.new()
-		crocodile.setup(Palette.PLAYERS[player])
+		crocodile.setup(player)
 		crocodile.position = Vector3(_side(player) * CROCODILE_X, 0.0, CROCODILE_Z)
 		_pieces_root.add_child(crocodile)
 		crocodiles.append(crocodile)
@@ -217,7 +218,7 @@ func _show_ending() -> void:
 	for player: int in Rules.PLAYER_COUNT:
 		crocodiles[player].cheer(winners.has(player))
 		_pads[player].visible = winners.has(player)
-	_turn_material.albedo_color = Color("ffc928")
+	_turn_material.albedo_color = Palette.FINISHED
 	await _pause(1.5)
 	replay_button.visible = true
 
