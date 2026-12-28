@@ -30,4 +30,4 @@ Nodig buiten de repository:
 Zet op de telefoon Ontwikkelaarsopties > Draadloze foutopsporing aan.
 
 1. Eenmalig koppelen: `./deploy.sh pair IP:POORT CODE`
-2. Installeren of bijwerken: `./deploy.sh IP:POORT` (het adres op het hoofdscherm van Draadloze foutopsporing)
+2. Installeren of bijwerken: `./deploy.sh`. Wordt de telefoon niet gevonden, gebruik dan `./deploy.sh IP:POORT` met het adres op het hoofdscherm van Draadloze foutopsporing.
