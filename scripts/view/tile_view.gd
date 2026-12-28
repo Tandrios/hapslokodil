@@ -45,6 +45,14 @@ func _process(delta: float) -> void:
 	position.y = lerpf(position.y, target * 0.12, minf(1.0, delta * 8.0))
 
 
+## Shows which tile the computer is about to turn over.
+func point_out() -> void:
+	var tween: Tween = create_tween()
+	for angle: float in [0.09, -0.09, 0.0]:
+		tween.tween_property(_body, "rotation:y", angle, 0.12)
+	await tween.finished
+
+
 func open() -> void:
 	_model.visible = true
 	await _flip(PI)

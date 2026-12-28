@@ -3,6 +3,7 @@
 extends Node3D
 
 const Rules := preload("res://scripts/rules/game_rules.gd")
+const ComputerPlayer := preload("res://scripts/rules/computer_player.gd")
 const Palette := preload("res://scripts/view/palette.gd")
 const Settings := preload("res://scripts/view/settings.gd")
 const AnimalData := preload("res://scripts/view/animal_data.gd")
@@ -23,6 +24,9 @@ const SIDE_Z: float = 1.0
 const TOUCH_SIZE: float = 1.7
 const WRONG_TIME: float = 2.0
 const PARENT_HOLD_TIME: float = 3.0
+const CHOICE_SIZE: Vector2 = Vector2(3.1, 3.5)
+const COMPUTER: int = 1
+const COMPUTER_PAUSE: float = 0.7
 
 ## Set these before the scene starts to replay a game in a test.
 var first_seed: int = -1
@@ -32,11 +36,15 @@ var rules: Rules
 var tiles: Array[TileView] = []
 var crocodiles: Array[CrocodileView] = []
 var die: DieView
-## True while an animation runs; taps do nothing then.
+## True while an animation or the computer is busy; taps do nothing then.
 var busy: bool = true
+## True while the players choose what kind of game to play.
+var choosing: bool = false
+var against_computer: bool = false
 
 var _animals: Dictionary[StringName, AnimalData] = {}
 var _settings: Settings
+var _computer: ComputerPlayer
 var _parent_touch: int = -1
 var _parent_time: float = 0.0
 var _time: float = 0.0
@@ -44,7 +52,8 @@ var _turn_material: StandardMaterial3D = Palette.material(Color.WHITE)
 var _pads: Array[Node3D] = []
 
 @onready var camera: Camera3D = %Camera
-@onready var replay_button: Node3D = %Replay
+@onready var choice_together: Node3D = %ChoiceTogether
+@onready var choice_computer: Node3D = %ChoiceComputer
 @onready var parent_button: Node3D = %ParentButton
 @onready var parent_panel: ParentPanel = %ParentPanel
 @onready var _count_label: Label3D = %CountLabel
@@ -62,12 +71,17 @@ func _ready() -> void:
 	for player: int in Rules.PLAYER_COUNT:
 		var pad: MeshInstance3D = _pads[player].get_node(^"Mesh")
 		pad.material_override = Palette.material(Palette.PLAYERS[player])
-	start_game(first_seed if first_seed >= 0 else randi())
+	_create_crocodiles()
+	for pad: Node3D in _pads:
+		pad.visible = false
+	_turn_material.albedo_color = Palette.FINISHED
+	_offer_choice()
 
 
 func _process(delta: float) -> void:
 	_time += delta
-	replay_button.scale = Vector3.ONE * (1.0 + 0.06 * sin(_time * 4.0))
+	choice_together.scale = Vector3.ONE * (1.0 + 0.025 * sin(_time * 3.0))
+	choice_computer.scale = Vector3.ONE * (1.0 + 0.025 * sin(_time * 3.0 + PI))
 	if _parent_touch >= 0:
 		_parent_time += delta
 		if _parent_time >= PARENT_HOLD_TIME:
@@ -91,13 +105,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		_parent_touch = touch.index
 		_parent_time = 0.0
 		return
-	if not busy:
+	if choosing:
+		_on_choice(touch.position)
+	elif not busy:
 		_on_tap(touch.position)
 
 
-func start_game(game_seed: int) -> void:
-	print("Game seed: %d" % game_seed)
+func start_game(game_seed: int, with_computer: bool = false) -> void:
+	print("Game seed: %d, computer: %s" % [game_seed, with_computer])
 	busy = true
+	choosing = false
+	against_computer = with_computer
+	_computer = ComputerPlayer.new(game_seed)
 	rules = Rules.new(
 		AnimalLibrary.choose(_animals, game_seed), game_seed, _settings.stealing_enabled
 	)
@@ -105,7 +124,8 @@ func start_game(game_seed: int) -> void:
 		child.queue_free()
 	tiles.clear()
 	crocodiles.clear()
-	replay_button.visible = false
+	choice_together.visible = false
+	choice_computer.visible = false
 	_count_label.visible = false
 	for index: int in rules.tiles.size():
 		var tile: TileView = TileView.new()
@@ -113,17 +133,36 @@ func start_game(game_seed: int) -> void:
 		tile.position = _tile_position(index)
 		_pieces_root.add_child(tile)
 		tiles.append(tile)
-	for player: int in Rules.PLAYER_COUNT:
-		var crocodile: CrocodileView = CrocodileView.new()
-		crocodile.setup(player)
-		crocodile.position = Vector3(_side(player) * CROCODILE_X, 0.0, CROCODILE_Z)
-		_pieces_root.add_child(crocodile)
-		crocodiles.append(crocodile)
+	_create_crocodiles()
 	die = DieView.new()
 	die.position = _side_position(rules.current_player)
 	_pieces_root.add_child(die)
 	_show_turn()
 	_wait_for_tap()
+
+
+func _create_crocodiles() -> void:
+	for player: int in Rules.PLAYER_COUNT:
+		var crocodile: CrocodileView = CrocodileView.new()
+		crocodile.setup(player, against_computer and player == COMPUTER)
+		crocodile.position = Vector3(_side(player) * CROCODILE_X, 0.0, CROCODILE_Z)
+		_pieces_root.add_child(crocodile)
+		crocodiles.append(crocodile)
+
+
+func _offer_choice() -> void:
+	choosing = true
+	choice_together.visible = true
+	choice_computer.visible = true
+
+
+func _on_choice(point: Vector2) -> void:
+	for button: Node3D in [choice_together, choice_computer]:
+		if _is_touched(point, button.position, CHOICE_SIZE):
+			var game_seed: int = first_seed if first_seed >= 0 else randi()
+			first_seed = -1
+			start_game(game_seed, button == choice_computer)
+			return
 
 
 func _on_tap(point: Vector2) -> void:
@@ -138,9 +177,6 @@ func _on_tap(point: Vector2) -> void:
 					if picked != null:
 						_play_pick(picked)
 					return
-		Rules.Phase.GAME_OVER:
-			if _is_touched(point, replay_button.position, Vector2.ONE * 2.6):
-				start_game(randi())
 
 
 func _play_roll() -> void:
@@ -160,6 +196,7 @@ func _play_roll() -> void:
 
 func _play_pick(picked: Rules.PickResult) -> void:
 	_block_taps()
+	_computer.observe(picked)
 	var tile: TileView = tiles[picked.tile_index]
 	await tile.open()
 	if picked.correct:
@@ -171,8 +208,8 @@ func _play_pick(picked: Rules.PickResult) -> void:
 		await tile.close()
 	if rules.phase == Rules.Phase.GAME_OVER:
 		await _show_ending()
-	else:
-		await _next_turn()
+		return
+	await _next_turn()
 	_wait_for_tap()
 
 
@@ -214,7 +251,7 @@ func _show_ending() -> void:
 		_pads[player].visible = winners.has(player)
 	_turn_material.albedo_color = Palette.FINISHED
 	await _pause(1.5)
-	replay_button.visible = true
+	_offer_choice()
 
 
 func _next_turn() -> void:
@@ -242,10 +279,26 @@ func _block_taps() -> void:
 
 
 func _wait_for_tap() -> void:
+	if against_computer and rules.current_player == COMPUTER:
+		_play_computer()
+		return
 	busy = false
 	die.inviting = rules.phase == Rules.Phase.ROLL
 	for index: int in tiles.size():
 		tiles[index].inviting = rules.phase == Rules.Phase.PICK and not rules.tiles[index].taken
+
+
+## The computer does one thing: roll the die or turn over a tile.
+func _play_computer() -> void:
+	await _pause(COMPUTER_PAUSE)
+	while parent_panel.visible:
+		await get_tree().process_frame
+	if rules.phase == Rules.Phase.ROLL:
+		_play_roll()
+		return
+	var index: int = _computer.choose(rules.tiles_on_board(), rules.wanted_category())
+	await tiles[index].point_out()
+	_play_pick(rules.pick(index))
 
 
 func _arrange_crocodiles() -> void:

@@ -2,6 +2,7 @@
 extends SceneTree
 
 const Rules := preload("res://scripts/rules/game_rules.gd")
+const ComputerPlayer := preload("res://scripts/rules/computer_player.gd")
 const Settings := preload("res://scripts/view/settings.gd")
 const AnimalData := preload("res://scripts/view/animal_data.gd")
 const AnimalLibrary := preload("res://scripts/view/animal_library.gd")
@@ -267,3 +268,37 @@ func test_settings() -> void:
 	file.save(path)
 	check(Settings.new(path).stealing_enabled, "unknown version gives the defaults")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func test_computer_uses_what_it_has_seen() -> void:
+	var remembered: int = 0
+	for game_seed: int in 200:
+		var game: Rules = new_game(game_seed)
+		var computer: ComputerPlayer = ComputerPlayer.new(game_seed)
+		game.apply_face(Rules.Face.LAND)
+		var seen: int = find_tile(game, Rules.Category.WATER)
+		computer.observe(game.pick(seen))
+		if computer.choose(game.tiles_on_board(), Rules.Category.WATER) == seen:
+			remembered += 1
+	# It remembers about one in three; by luck it can also find the tile.
+	check(remembered > 55 and remembered < 110, "remembers about a third: %d of 200" % remembered)
+
+
+func test_computer_does_not_peek() -> void:
+	var right: int = 0
+	for game_seed: int in 1200:
+		var game: Rules = new_game(game_seed)
+		var index: int = ComputerPlayer.new(game_seed + 5000).choose(game.tiles_on_board(), Rules.Category.AIR)
+		if game.tiles[index].animal.category == Rules.Category.AIR:
+			right += 1
+	check(right > 330 and right < 470, "guesses like anyone else: %d of 1200" % right)
+
+
+func test_computer_only_picks_tiles_on_the_board() -> void:
+	var game: Rules = new_game()
+	var computer: ComputerPlayer = ComputerPlayer.new(1)
+	while game.tiles_left() > 0:
+		game.apply_face(Rules.Face.RAINBOW)
+		var index: int = computer.choose(game.tiles_on_board(), game.wanted_category())
+		check(not game.tiles[index].taken, "tile is still there")
+		computer.observe(game.pick(index))

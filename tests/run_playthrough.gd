@@ -1,5 +1,6 @@
 ## Plays a whole game in the real scene by touching the screen, also in wrong places,
 ## and checks that the view follows the rules. Run through test.sh.
+##   -- --computer             plays against the computer instead of with two players
 ##   -- --screenshots=FOLDER   also saves pictures (needs a virtual screen)
 extends SceneTree
 
@@ -7,7 +8,6 @@ const Rules := preload("res://scripts/rules/game_rules.gd")
 const Game := preload("res://scripts/view/game.gd")
 const CrocodileView := preload("res://scripts/view/crocodile_view.gd")
 
-const SETTINGS_PATH: String = "user://test_playthrough.cfg"
 const GAME_SEED: int = 11
 ## Height of a Pixel 8 screen, held sideways.
 const SCREEN_HEIGHT_MM: float = 64.0
@@ -17,13 +17,18 @@ var _game: Game
 var _failures: int = 0
 var _random: RandomNumberGenerator = RandomNumberGenerator.new()
 var _screenshots: String = ""
+var _with_computer: bool = false
+var _settings_path: String = "user://test_playthrough_together.cfg"
 
 
 func _initialize() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--screenshots="):
 			_screenshots = argument.trim_prefix("--screenshots=")
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(SETTINGS_PATH))
+		if argument == "--computer":
+			_with_computer = true
+			_settings_path = "user://test_playthrough_computer.cfg"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(_settings_path))
 	_random.seed = 1
 	_run()
 
@@ -34,39 +39,62 @@ func _run() -> void:
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 	_game = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	_game.first_seed = GAME_SEED
-	_game.settings_path = SETTINGS_PATH
+	_game.settings_path = _settings_path
 	root.add_child(_game)
 	await _wait(0.5)
-	await _shot("start")
-	_check_sizes()
-	Engine.time_scale = 4.0 if not _screenshots.is_empty() else 20.0
-	await _check_parent_button()
-	await _play_game()
-	await _shot("end")
-	_check(_game.replay_button.visible, "replay button is visible")
-	_check(_game.crocodiles[0].has_medal() == _game.rules.winners().has(0), "medal of player 0")
-	_check(_game.crocodiles[1].has_medal() == _game.rules.winners().has(1), "medal of player 1")
-	var finished: Rules = _game.rules
 	_touch(Vector3(-5.8, 0.0, 0.0))
-	_check(_game.rules == finished, "only the replay button starts a new game")
-	_touch(_game.replay_button.position)
-	_check(_game.rules != finished and _game.rules.tiles_left() == 12, "a new game starts")
-	await _wait(0.3)
-	await _shot("new_game")
-	await _check_all_lengths()
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(SETTINGS_PATH))
-	print("Playthrough: %d failures" % _failures)
+	_check(_game.choosing, "only the two pictures start a game")
+	Engine.time_scale = 8.0 if not _screenshots.is_empty() else 20.0
+	if _with_computer:
+		await _run_with_computer()
+	else:
+		await _run_together()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(_settings_path))
+	print("Playthrough %s: %d failures" % ["with computer" if _with_computer else "together", _failures])
 	if _failures == 0:
 		print("PLAYTHROUGH PASSED")
 	quit(0 if _failures == 0 else 1)
 
 
+func _run_together() -> void:
+	await _shot("choice")
+	_touch(_game.choice_together.position)
+	_check(not _game.choosing and not _game.against_computer, "two players start a game")
+	await _wait(0.5)
+	await _shot("start")
+	_check_sizes()
+	await _check_parent_button()
+	await _play_game()
+	await _shot("end")
+	_check_ending()
+	_touch(_game.choice_computer.position)
+	_check(_game.against_computer and _game.rules.tiles_left() == 12, "a new game starts")
+
+
+func _run_with_computer() -> void:
+	_touch(_game.choice_computer.position)
+	_check(_game.against_computer and not _game.choosing, "a game with the computer starts")
+	await _play_game()
+	await _shot("end_computer")
+	_check_ending()
+	_touch(_game.choice_together.position)
+	_check(not _game.against_computer and _game.rules.tiles_left() == 12, "a new game starts")
+	await _wait(0.3)
+	await _check_all_lengths()
+
+
+func _check_ending() -> void:
+	_check(_game.choosing and _game.choice_together.visible, "a new game can be chosen")
+	for player: int in 2:
+		_check(_game.crocodiles[player].has_medal() == _game.rules.winners().has(player), "medal of player %d" % player)
+
+
 func _play_game() -> void:
 	var seen: Dictionary = {}
 	for step: int in 400:
-		# Tap around while the game is busy: that must not change anything.
+		# Tap around while the game or the computer is busy: that must not change anything.
 		var spam: int = 0
-		while _game.busy:
+		while _game.busy and not _game.choosing:
 			var state: Array = _state()
 			_touch(Vector3(_random.randf_range(-6.0, 3.4), 0.0, _random.randf_range(-3.0, 3.0)))
 			_check(_state() == state, "a tap during an animation changes nothing")
@@ -78,13 +106,17 @@ func _play_game() -> void:
 			if _game._count_label.text == "3" and not seen.has("count"):
 				seen["count"] = true
 				await _shot("count")
-			if spam > 5000:
+			if _game.against_computer and _game.rules.current_player == 1 and _game.rules.phase == Rules.Phase.PICK and not seen.has("computer"):
+				seen["computer"] = true
+				await _shot("computer_turn")
+			if spam > 9000:
 				_check(false, "animation never ends")
 				return
 			await process_frame
 		_check_view()
 		if _game.rules.phase == Rules.Phase.GAME_OVER:
 			return
+		_check(not _game.against_computer or _game.rules.current_player == 0, "the computer plays its own turns")
 		if _game.rules.phase == Rules.Phase.ROLL:
 			var before: Rules.Phase = _game.rules.phase
 			_touch(_game.tiles[_random.randi_range(0, 11)].position)
@@ -123,7 +155,7 @@ func _check_view() -> void:
 		_check(signf(_game.die.position.x) == (-1.0 if _game.rules.current_player == 0 else 1.0), "die lies with the player")
 	if _game.rules.phase == Rules.Phase.PICK:
 		var face: int = _game.die.shown_face()
-		var wanted: int = _game.rules._wanted_category
+		var wanted: int = _game.rules.wanted_category()
 		_check(face >= 0 and (wanted == face or wanted == -1 and face >= Rules.Face.RAINBOW), "die shows what to look for")
 
 
@@ -133,6 +165,7 @@ func _check_sizes() -> void:
 	var sizes: Dictionary[String, Array] = {
 		"tile": [_game.tiles[5].position, Vector2(1.54, 1.62)],
 		"die": [_game.die.position + Vector3.UP * 1.5, Vector2(1.7, 1.7)],
+		"choice": [_game.choice_computer.position, Game.CHOICE_SIZE],
 		"parent button": [_game.parent_button.position, Vector2(1.7, 1.7)],
 	}
 	for part: String in sizes:
@@ -162,7 +195,7 @@ func _check_parent_button() -> void:
 	_check(_state() == before and not _game.busy, "the game waits behind the settings")
 	await _click(_game.parent_panel.get_node("%Stealing"))
 	_check(not _game.rules.stealing_enabled, "stealing is off in this game")
-	_check(not Game.Settings.new(SETTINGS_PATH).stealing_enabled, "stealing off is saved")
+	_check(not Game.Settings.new(_settings_path).stealing_enabled, "stealing off is saved")
 	await _click(_game.parent_panel.get_node("%Stealing"))
 	_check(_game.rules.stealing_enabled, "stealing is on again")
 	await _click(_game.parent_panel.get_node("%Close"))

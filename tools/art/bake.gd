@@ -25,11 +25,13 @@ func _initialize() -> void:
 	_material = load(MATERIAL_PATH)
 	for animal: String in ["lion", "elephant", "shark", "octopus", "parrot", "butterfly"]:
 		_bake(Callable(Art, animal).call(), "animals/" + animal)
-	for player: int in 2:
+	for player: int in 3:
 		_bake(Art.croc_base(player), "crocodile/base_%d" % player)
 		_bake(Art.croc_head(player), "crocodile/head_%d" % player)
 	_bake(Art.croc_piece(0.55, 0), "crocodile/piece")
 	_bake(Art.medal(), "crocodile/medal")
+	_bake(Art.choice(1), "world/choice_together")
+	_bake(Art.choice(Art.ROBOT), "world/choice_computer")
 	for tile: String in ["land", "water", "air", "back"]:
 		_bake(Art.tile(tile), "tiles/" + tile)
 	for part: String in ["island", "board", "frame", "pad", "die"]:
@@ -78,6 +80,8 @@ func _merge(source: Node3D) -> Node3D:
 		uvs.append_array(arrays[Mesh.ARRAY_TEX_UV])
 		for index: int in arrays[Mesh.ARRAY_INDEX]:
 			indices.append(first + index)
+	if indices.is_empty():
+		return result
 	var joined: Array = []
 	joined.resize(Mesh.ARRAY_MAX)
 	joined[Mesh.ARRAY_VERTEX] = vertices

@@ -2,13 +2,14 @@
 
 [ext_resource type="Script" path="res://scripts/view/game.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/parent_panel.tscn" id="2"]
-[ext_resource type="Texture2D" path="res://assets/icons/replay.svg" id="3"]
 [ext_resource type="Texture2D" path="res://assets/icons/settings.svg" id="4"]
 
 [ext_resource type="PackedScene" path="res://scenes/world/island.scn" id="island"]
 [ext_resource type="PackedScene" path="res://scenes/world/board.scn" id="board"]
 [ext_resource type="PackedScene" path="res://scenes/world/frame.scn" id="frame"]
 [ext_resource type="PackedScene" path="res://scenes/world/pad.scn" id="pad"]
+[ext_resource type="PackedScene" path="res://scenes/world/choice_together.scn" id="choice_together"]
+[ext_resource type="PackedScene" path="res://scenes/world/choice_computer.scn" id="choice_computer"]
 
 [sub_resource type="Environment" id="environment"]
 background_mode = 1
@@ -61,15 +62,15 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 4.36, 0, 1)
 [node name="Pieces" type="Node3D" parent="."]
 unique_name_in_owner = true
 
-[node name="Replay" type="Node3D" parent="."]
+[node name="ChoiceTogether" parent="." instance=ExtResource("choice_together")]
 unique_name_in_owner = true
 visible = false
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -1.72, 0.1, 0)
 
-[node name="Icon" type="Sprite3D" parent="Replay"]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
-pixel_size = 0.0094
-texture = ExtResource("3")
+[node name="ChoiceComputer" parent="." instance=ExtResource("choice_computer")]
+unique_name_in_owner = true
+visible = false
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 1.72, 0.1, 0)
 
 [node name="ParentButton" type="Node3D" parent="."]
 unique_name_in_owner = true

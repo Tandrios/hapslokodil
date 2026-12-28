@@ -1,5 +1,6 @@
 ## The drawings of all models: silhouettes in centimetres, x to the right and y up.
 extends RefCounted
+const ROBOT := 2
 const C := preload("res://tools/art/clay.gd")
 const G := "6aa442"; const GD := "4b8133"; const GL := "a9cc6b"; const BELLY := "e3dd9a"
 static func v(x: float, y: float) -> Vector2: return Vector2(x, y)
@@ -25,6 +26,10 @@ static func croc_base(player: int) -> Node3D:
 	if player == 1:
 		var ring := C.new(C.stroke([[-.5,.98],[.0,.86],[.5,.98]], .27,.27), .24,.13,.22); ring.add(n, "8b5cd6")
 		for x in [-.42,-.14,.14,.42]: ring.decal(n, C.dash(v(x,.88+absf(x)*.14), .4,.11,1.57+x*.3), "f6efff")
+	if player == ROBOT:
+		var belt := C.new(C.stroke([[-.46,.96],[.0,.88],[.46,.96]], .27,.27), .2,.1,.24); belt.add(n, "9aa7b5")
+		for x in [-.34,-.12]: belt.decal(n, C.oval(v(x,.92), .04,.04), "5d6b7a")
+		for lamp in [[.08,"f0592b"],[.22,"ffd45c"],[.36,"5cb85c"]]: belt.decal(n, C.oval(v(lamp[0],.92), .055,.055), lamp[1])
 	return n
 static func croc_piece(L: float, i: int) -> Node3D:
 	var n := Node3D.new()
@@ -62,6 +67,15 @@ static func croc_head(player: int) -> Node3D:
 		C.new(C.oval(v(-.42,.69), .25,.26), .16,.09,.24).add(n, "8b5cd6")
 		C.new(C.oval(v(-.42,.69), .185,.195), .05,.1,.38).add(n, "bfe3ee")
 		eye(n, -.42, .69, .4, .135, Vector2(.25,.3))
+	elif player == ROBOT:
+		C.new(C.stroke([[-.45,.36],[-.62,.3],[-.72,.16]], .06,.05), .06,.03,.2).add(n, "5d6b7a", .04)
+		C.new(C.oval(v(-.72,.1), .1,.1), .1,.09,.2).add(n, "8b5cd6", .04)
+		var plate := C.new(C.curve([[-.4,.12],[-.2,.36],[.1,.4],[.36,.24],[.3,.06],[-.1,.02]]), .06,.07,.33); plate.add(n, "9aa7b5", .05)
+		for t in [[-.24,.18],[.24,.2],[.0,.3]]: plate.decal(n, C.oval(v(t[0],t[1]), .035,.035), "5d6b7a")
+		C.new(C.rrect(v(-.42,.69), v(.5,.5), .1), .16,.08,.24).add(n, "9aa7b5", .05)
+		C.new(C.rrect(v(-.42,.69), v(.37,.37), .07), .05,.06,.38).add(n, "2b3a4a", .05)
+		var light := C.new(C.oval(v(-.39,.72), .115,.115), .06,.09,.41); light.add(n, "7fe3f0", .04)
+		light.decal(n, C.oval(v(-.42,.76), .035,.035), "ffffff", .01, .03)
 	else:
 		eye(n, -.42, .69, .32, .165, Vector2(.25,.3))
 		var sc := C.new(C.stroke([[-.45,-.03],[.0,-.13],[.44,-.03]], .21,.21), .2,.1,.26); sc.add(n, "e8622c")
@@ -239,3 +253,16 @@ static func die() -> Node3D:
 					for t in ([0,2,1,0,3,2] if sg > 0 else [0,1,2,0,2,3]): st.set_normal(q[t][1]); st.set_uv(q[t][2]); st.add_vertex(q[t][0])
 	st.index()
 	var n := Node3D.new(); var m := MeshInstance3D.new(); m.mesh = st.commit(); m.material_override = C.mat(Color("fbf4e2")); n.add_child(m); return n
+
+# The button for one kind of game: the two crocodiles that play, face to face.
+static func choice(opponent: int) -> Node3D:
+	var n := Node3D.new(); var pl := C.new(C.rrect(v(0,0), v(3.1,3.3), .32), .2,.12); pl.add(n, "fff4dc", .3)
+	var inner := C.rrect(v(0,0), v(2.86,3.06), .24)
+	pl.decal(n, inner, "8fd0d8", .008, .3)
+	for q in Geometry2D.intersect_polygons(C.curve([[-2,-.5],[-.8,-.3],[.4,-.55],[2,-.35],[2,-2,1],[-2,-2,1]]), inner): pl.decal(n, q, "93c264", .016, .3)
+	for side in [0,1]:
+		var body := Node3D.new(); body.name = "Player%d" % side; n.add_child(body)
+		body.position = Vector3(-.66 if side == 0 else .66, -1.3, .2); body.scale = Vector3(1 if side == 0 else -1, 1, 1)
+		var piece := croc_piece(.55, 0); piece.name = "Piece"; body.add_child(piece)
+		var head := croc_head(0 if side == 0 else opponent); head.name = "Head"; head.position.y = .5; body.add_child(head)
+	return n

@@ -141,11 +141,21 @@ func available_faces() -> Array[Face]:
 
 
 func tiles_left() -> int:
-	var count: int = 0
-	for tile: Tile in tiles:
-		if not tile.taken:
-			count += 1
-	return count
+	return tiles_on_board().size()
+
+
+## The places of all tiles that can still be picked.
+func tiles_on_board() -> Array[int]:
+	var places: Array[int] = []
+	for index: int in tiles.size():
+		if not tiles[index].taken:
+			places.append(index)
+	return places
+
+
+## The category the current player has to find, or ANY_CATEGORY.
+func wanted_category() -> int:
+	return _wanted_category
 
 
 ## The winning players: one, or both when equally long. Empty while the game is running.

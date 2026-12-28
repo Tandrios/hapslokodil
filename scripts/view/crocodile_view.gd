@@ -5,14 +5,19 @@ extends Node3D
 const Palette := preload("res://scripts/view/palette.gd")
 
 const BASES: Array[PackedScene] = [
-	preload("res://scenes/crocodile/base_0.scn"), preload("res://scenes/crocodile/base_1.scn")
+	preload("res://scenes/crocodile/base_0.scn"),
+	preload("res://scenes/crocodile/base_1.scn"),
+	preload("res://scenes/crocodile/base_2.scn"),
 ]
 const HEADS: Array[PackedScene] = [
-	preload("res://scenes/crocodile/head_0.scn"), preload("res://scenes/crocodile/head_1.scn")
+	preload("res://scenes/crocodile/head_0.scn"),
+	preload("res://scenes/crocodile/head_1.scn"),
+	preload("res://scenes/crocodile/head_2.scn"),
 ]
 const PIECE: PackedScene = preload("res://scenes/crocodile/piece.scn")
 const MEDAL: PackedScene = preload("res://scenes/crocodile/medal.scn")
 
+const ROBOT_LOOK: int = 2
 const MAX_LENGTH: float = 6.1
 const BASE_LENGTH: float = 1.2
 const HEAD_LENGTH: float = 1.72
@@ -51,14 +56,15 @@ static func piece_length_for(count: int) -> float:
 	return minf(MAX_PIECE_LENGTH, (MAX_LENGTH - BASE_LENGTH - HEAD_LENGTH) / maxf(1.0, count))
 
 
-func setup(player: int) -> void:
+func setup(player: int, is_computer: bool = false) -> void:
+	var look: int = ROBOT_LOOK if is_computer else player
 	add_child(_body)
 	_figure.rotation.x = -PI / 2.0
 	# Both crocodiles look at the board in the middle.
 	_figure.scale.x = 1.0 if player == 0 else -1.0
 	_body.add_child(_figure)
-	_figure.add_child(BASES[player].instantiate())
-	_head = HEADS[player].instantiate()
+	_figure.add_child(BASES[look].instantiate())
+	_head = HEADS[look].instantiate()
 	_head.position.y = BASE_LENGTH
 	_figure.add_child(_head)
 	_set_mouth(MOUTH_REST)
