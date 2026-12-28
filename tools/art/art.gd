@@ -218,7 +218,7 @@ static func board() -> Node3D:
 	return n
 # White: the game gives these the colour of the player.
 static func frame() -> Node3D:
-	var n := Node3D.new(); C.new(C.rrect(v(0,0), v(7.32,5.88), .32), .12,.09,-.12).add(n, "ffffff", .5); return n
+	var n := Node3D.new(); C.new(C.rrect(v(0,0), v(7.32,5.88), .32), .1,.09,-.015).add(n, "ffffff", .5); return n
 static func pad() -> Node3D:
 	var n := Node3D.new(); C.new(C.rrect(v(0,0), v(1.5,1.7), .2), .05,.05,-.04).add(n, "ffffff", .4); return n
 # A cube with rounded edges, like a real die.
