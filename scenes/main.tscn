@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/pad.scn" id="pad"]
 [ext_resource type="PackedScene" path="res://scenes/world/choice_together.scn" id="choice_together"]
 [ext_resource type="PackedScene" path="res://scenes/world/choice_computer.scn" id="choice_computer"]
+[ext_resource type="Script" path="res://scripts/view/sound_player.gd" id="sounds"]
 
 [sub_resource type="Environment" id="environment"]
 background_mode = 1
@@ -58,6 +59,10 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -4.36, 0, 1)
 [node name="PadRight" parent="." instance=ExtResource("pad")]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 4.36, 0, 1)
+
+[node name="Sounds" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+script = ExtResource("sounds")
 
 [node name="Pieces" type="Node3D" parent="."]
 unique_name_in_owner = true

@@ -2,9 +2,11 @@
 
 [ext_resource type="Script" path="res://scripts/view/animal_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/animals/butterfly.scn" id="2"]
+[ext_resource type="AudioStream" path="res://assets/sounds/animals/butterfly.wav" id="3"]
 
 [resource]
 script = ExtResource("1")
 id = &"butterfly"
 category = 2
 model = ExtResource("2")
+sound = ExtResource("3")

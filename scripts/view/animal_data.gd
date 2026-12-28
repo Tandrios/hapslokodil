@@ -7,5 +7,5 @@ const Rules := preload("res://scripts/rules/game_rules.gd")
 @export var category: Rules.Category
 ## Faces +Z with +Y up, and fits in 1.3 x 1.3.
 @export var model: PackedScene
-## Optional until the game gets sound.
+## Plays when the tile turns over.
 @export var sound: AudioStream

@@ -2,6 +2,8 @@
 ## its feet; it grows towards -Z, so upwards on the screen.
 extends Node3D
 
+signal bitten
+
 const Palette := preload("res://scripts/view/palette.gd")
 
 const BASES: Array[PackedScene] = [
@@ -92,6 +94,7 @@ func eat(food: Node3D) -> void:
 		await _carry(food, size, FOOD_BITES[bite], FOOD_SIZES[bite], 0.14)
 		await _move_mouth(0.05, 0.08)
 		_throw_crumbs()
+		bitten.emit()
 		await _move_mouth(MOUTH_WIDE * 0.8, 0.12)
 	_move_mouth(MOUTH_CLOSED, 0.15)
 	await _carry(food, size, FOOD_THROAT, 0.1, 0.15)

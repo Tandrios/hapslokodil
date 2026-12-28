@@ -18,12 +18,14 @@ Wijzig deze niet zonder overleg.
 
 `./test.sh` draait de tests van de spelregels en een simulatie van 1000 willekeurige spellen.
 
-## Modellen maken
+## Modellen, icoon en geluiden maken
 
 De tekeningen van alle modellen staan in `tools/art/art.gd`. Na een wijziging daarin:
 
 ```bash
 godot --headless --path . --script res://tools/art/bake.gd
+xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/art/render_icon.gd   # app-icoon
+python3 tools/sound/make_sounds.py                                                              # geluiden
 ```
 
 ## Bouwen

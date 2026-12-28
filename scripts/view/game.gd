@@ -11,6 +11,7 @@ const AnimalLibrary := preload("res://scripts/view/animal_library.gd")
 const TileView := preload("res://scripts/view/tile_view.gd")
 const DieView := preload("res://scripts/view/die_view.gd")
 const CrocodileView := preload("res://scripts/view/crocodile_view.gd")
+const SoundPlayer := preload("res://scripts/view/sound_player.gd")
 const ParentPanel := preload("res://scripts/view/parent_panel.gd")
 
 const COLUMNS: int = 4
@@ -51,6 +52,7 @@ var _time: float = 0.0
 var _turn_material: StandardMaterial3D = Palette.material(Color.WHITE)
 var _pads: Array[Node3D] = []
 
+@onready var sounds: SoundPlayer = %Sounds
 @onready var camera: Camera3D = %Camera
 @onready var choice_together: Node3D = %ChoiceTogether
 @onready var choice_computer: Node3D = %ChoiceComputer
@@ -146,6 +148,7 @@ func _create_crocodiles() -> void:
 		var crocodile: CrocodileView = CrocodileView.new()
 		crocodile.setup(player, against_computer and player == COMPUTER)
 		crocodile.position = Vector3(_side(player) * CROCODILE_X, 0.0, CROCODILE_Z)
+		crocodile.bitten.connect(_on_crocodile_bitten)
 		_pieces_root.add_child(crocodile)
 		crocodiles.append(crocodile)
 
@@ -161,6 +164,7 @@ func _on_choice(point: Vector2) -> void:
 		if _is_touched(point, button.position, CHOICE_SIZE):
 			var game_seed: int = first_seed if first_seed >= 0 else randi()
 			first_seed = -1
+			sounds.play_sound(SoundPlayer.CHOOSE)
 			start_game(game_seed, button == choice_computer)
 			return
 
@@ -182,12 +186,16 @@ func _on_tap(point: Vector2) -> void:
 func _play_roll() -> void:
 	_block_taps()
 	var rolled: Rules.RollResult = rules.roll()
+	sounds.play_sound(SoundPlayer.DIE)
 	await die.roll_to(rolled.face)
+	if rolled.face == Rules.Face.LAUGHING_CROCODILE:
+		sounds.play_sound(SoundPlayer.LAUGH)
 	match rolled.effect:
 		Rules.Effect.STEAL_PIECE:
 			await _show_steal(rolled.player)
 			await _next_turn()
 		Rules.Effect.SKIP_TURN:
+			sounds.play_sound(SoundPlayer.TOOTHACHE)
 			await crocodiles[rolled.player].shake_head()
 			await _pause(0.5)
 			await _next_turn()
@@ -198,13 +206,18 @@ func _play_pick(picked: Rules.PickResult) -> void:
 	_block_taps()
 	_computer.observe(picked)
 	var tile: TileView = tiles[picked.tile_index]
+	sounds.play_sound(SoundPlayer.FLIP)
 	await tile.open()
+	sounds.play_sound(_animals[picked.animal.id].sound)
 	if picked.correct:
-		await _pause(0.6)
+		await _pause(0.8)
 		await _show_meal(tile, crocodiles[picked.player])
 	else:
 		await tile.wiggle()
-		await _pause(WRONG_TIME - 0.6)
+		await _pause(0.3)
+		sounds.play_sound(SoundPlayer.OOPS)
+		await _pause(WRONG_TIME - 0.9)
+		sounds.play_sound(SoundPlayer.FLIP)
 		await tile.close()
 	if rules.phase == Rules.Phase.GAME_OVER:
 		await _show_ending()
@@ -228,6 +241,7 @@ func _show_steal(player: int) -> void:
 func _show_growth(crocodile: CrocodileView) -> void:
 	crocodile.add_piece()
 	await _arrange_crocodiles()
+	sounds.play_sound(SoundPlayer.SWALLOW)
 	await crocodile.swallow()
 
 
@@ -241,11 +255,13 @@ func _show_ending() -> void:
 		_count_label.visible = true
 		for index: int in crocodiles[player].pieces.size():
 			_count_label.text = str(index + 1)
+			sounds.play_count(index)
 			await crocodiles[player].hop_piece(index)
 			await _pause(0.2)
 		await _pause(0.9)
 	_count_label.visible = false
 	var winners: Array[int] = rules.winners()
+	sounds.play_sound(SoundPlayer.CHEER)
 	for player: int in Rules.PLAYER_COUNT:
 		crocodiles[player].cheer(winners.has(player))
 		_pads[player].visible = winners.has(player)
@@ -306,6 +322,10 @@ func _arrange_crocodiles() -> void:
 	var piece_length: float = CrocodileView.piece_length_for(longest)
 	crocodiles[0].arrange(piece_length)
 	await crocodiles[1].arrange(piece_length)
+
+
+func _on_crocodile_bitten() -> void:
+	sounds.play_sound(SoundPlayer.BITE, randf_range(0.9, 1.12))
 
 
 func _pause(seconds: float) -> void:

@@ -241,7 +241,7 @@ func test_animal_files() -> void:
 	var all: Dictionary[StringName, AnimalData] = AnimalLibrary.load_all()
 	check(all.size() >= 6, "at least six animals")
 	for id: StringName in all:
-		check(not id.is_empty() and all[id].model != null, "%s has an id and a model" % id)
+		check(not id.is_empty() and all[id].model != null and all[id].sound != null, "%s is complete" % id)
 	for game_seed: int in 20:
 		var chosen: Array[Rules.Animal] = AnimalLibrary.choose(all, game_seed)
 		var ids: Dictionary = {}
