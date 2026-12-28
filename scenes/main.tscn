@@ -78,7 +78,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.36, 0.1, -2.3)
 [node name="Icon" type="Sprite3D" parent="ParentButton"]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
 modulate = Color(1, 1, 1, 0.55)
-pixel_size = 0.006
+pixel_size = 0.003
 texture = ExtResource("4")
 
 [node name="CountLabel" type="Label3D" parent="."]
