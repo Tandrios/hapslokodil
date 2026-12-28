@@ -96,3 +96,36 @@ Zeg nooit dat iets werkt als je het niet hebt uitgevoerd. Meld wat je niet kon t
 5. **Mooi maken:** echte modellen, animaties en geluid.
 
 Pas daarna: meer dieren, meer tegels, een computertegenstander of andere eilanden.
+
+## Stand van zaken (28 december 2026)
+
+Versie `420b6e0` staat op mijn telefoon. Mijlpalen 1 tot en met 3 zijn klaar. Van mijlpaal 5 zijn eigen modellen, animaties en geluid al gemaakt, en de computertegenstander is er op mijn verzoek ook al.
+
+**Nu aan de beurt:** mijlpaal 4. Ik speel met mijn zoontje en geef daarna opmerkingen over begrip, tempo, bediening, stukken afpakken, de computer en de lengte van een spel. Wacht daarop.
+
+### Keuzes die vastliggen
+
+- De zes dieren: leeuw en olifant, haai en octopus, papegaai en vlinder. Geen "vis": dat is een te grote verzamelnaam.
+- Het kind (speler 0, oranje) begint. Speler 1 is paars, of de robotkrokodil als je tegen de computer speelt.
+- Alle zes vlakken van de dobbelsteen hebben gelijke kans, behalve vlakken die niet meer kunnen. Gepakte tegels laten een gat achter; de rest schuift niet op.
+- Voor en na elk spel kies je met twee plaatjes: samen spelen of tegen de computer. Er is geen aparte herhaalknop.
+- De computer kent alleen tegels die al open lagen en onthoudt ongeveer een derde (`MEMORY_CHANCE` in `computer_player.gd`).
+- Regenboogvlak: de drie icoontjes van land, water en lucht samen. Kiespijnvlak: een krokodil met kiespijn. De dobbelsteen lijkt op een echte en heeft een zachte schaduw die niet over de krokodil valt.
+- De krokodil eet de tegel echt op, in drie happen.
+- Het tandwiel is klein getekend, maar het aanraakvlak blijft 17 mm.
+
+### Stijl
+
+- Kleiachtige, ronde figuren op een zandeiland. Qua sfeer richting het bordspel dat ik liet zien, maar met een eigen ontwerp: groene staande krokodillen met een sjaal, geen propellerpet en geen gympen.
+- Geluid: elk dier heeft een eigen instrument en wijsje in dezelfde sfeer (tuba, trombone, contrabas, marimba, fluit, klokkenspel). Dit en het volume zijn goedgekeurd.
+- Geen echte dierenopnames: dan wordt het verschil tussen bijvoorbeeld de leeuw en de vlinder te groot. Nagemaakte stemmen klonken blikkerig. Mogelijk later: onze eigen stemmen, opgenomen met de Recorder-app.
+
+### Handig om te weten
+
+- Beeldbestanden (`.scn`) niet met de hand wijzigen: pas `tools/art/` aan, draai `bake.gd` en daarna `godot --headless --path . --import`. Importeer ook na nieuwe geluiden.
+- Screenshots van een heel spel; laat `--computer` weg voor samen spelen:
+  `xvfb-run -a -s "-screen 0 1200x540x24" godot --path . --rendering-driver opengl3 --audio-driver Dummy --script res://tests/run_playthrough.gd -- --computer --screenshots=MAP`
+- Meldingen over vsync, ALSA en "resources still in use at exit" zijn onschuldig.
+- Geluid controleren: start Godot met `--write-movie MAP/s.png --fixed-fps 15` en meet het volume in de wav die erbij komt. Claude kan niet luisteren, dus ik beoordeel de klank.
+- `adb` staat in `~/Android/Sdk/platform-tools/`. De poort van draadloze foutopsporing verandert steeds. Vindt `./deploy.sh` de telefoon niet, vraag dan om de poort. Opnieuw koppelen is meestal niet nodig.
+- Beeldsnelheid op de telefoon meten: `adb shell dumpsys SurfaceFlinger --latency LAAG`, met de SurfaceView-laag (BLAST) van het spel. Versie `2a2f859` haalde rond 60 fps, met vier late beeldjes in acht metingen (traagste 33 ms, oorzaak onbekend). Versie `420b6e0` is op de telefoon niet gemeten.
