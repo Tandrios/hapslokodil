@@ -1,0 +1,10 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/view/animal_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/animals/elephant.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"elephant"
+category = 0
+model = ExtResource("2")

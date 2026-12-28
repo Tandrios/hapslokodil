@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[sub_resource type="SphereMesh" id="ball"]
+radial_segments = 12
+rings = 6
+
+[sub_resource type="BoxMesh" id="box"]
+
+[sub_resource type="PrismMesh" id="prism"]
+
+[sub_resource type="StandardMaterial3D" id="mat0"]
+albedo_color = Color(1.000, 0.788, 0.157, 1)
+
+[sub_resource type="StandardMaterial3D" id="mat1"]
+albedo_color = Color(0.290, 0.659, 0.878, 1)
+
+[node name="Crown" type="Node3D"]
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.62, 0, 0, 0, 0.12, 0, 0, 0, 0.2, 0, 0, 0)
+material_override = SubResource("mat0")
+mesh = SubResource("box")
+
+[node name="Spike0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2, 0, 0, 0, 1.592e-17, 0.12, 0, -0.26, 7.348e-18, -0.21, 0, -0.2)
+material_override = SubResource("mat0")
+mesh = SubResource("prism")
+
+[node name="Spike1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2, 0, 0, 0, 1.592e-17, 0.12, 0, -0.26, 7.348e-18, 0, 0, -0.2)
+material_override = SubResource("mat0")
+mesh = SubResource("prism")
+
+[node name="Spike2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2, 0, 0, 0, 1.592e-17, 0.12, 0, -0.26, 7.348e-18, 0.21, 0, -0.2)
+material_override = SubResource("mat0")
+mesh = SubResource("prism")
+
+[node name="Gem" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.14, 0, 0, 0, 0.08, 0, 0, 0, 0.14, 0, 0.08, 0)
+material_override = SubResource("mat1")
+mesh = SubResource("ball")
+

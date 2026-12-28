@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxMesh" id="box"]
+
+[sub_resource type="PrismMesh" id="prism"]
+
+[sub_resource type="StandardMaterial3D" id="mat0"]
+resource_name = "skin"
+
+[sub_resource type="StandardMaterial3D" id="mat1"]
+resource_name = "skin_dark"
+
+[node name="Tail" type="Node3D"]
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.76, 0, 0, 0, 0.36, 0, 0, 0, 0.28, 0, 0.18, -0.36)
+material_override = SubResource("mat0")
+mesh = SubResource("box")
+
+[node name="Middle" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.54, 0, 0, 0, 0.3, 0, 0, 0, 0.32, 0, 0.15, -0.08)
+material_override = SubResource("mat0")
+mesh = SubResource("box")
+
+[node name="End" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.36, 0, 0, 0, 2.572e-17, -0.24, 0, 0.42, 1.47e-17, 0, 0.12, 0.28)
+material_override = SubResource("mat0")
+mesh = SubResource("prism")
+
+[node name="FootL" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.24, 0, 0, 0, 0.16, 0, 0, 0, 0.2, -0.42, 0.08, -0.36)
+material_override = SubResource("mat1")
+mesh = SubResource("box")
+
+[node name="FootR" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.24, 0, 0, 0, 0.16, 0, 0, 0, 0.2, 0.42, 0.08, -0.36)
+material_override = SubResource("mat1")
+mesh = SubResource("box")
+
+[node name="Ridge" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.16, 0, 0, 0, 0.12, 0, 0, 0, 0.4, 0, 0.36, -0.26)
+material_override = SubResource("mat1")
+mesh = SubResource("box")
+

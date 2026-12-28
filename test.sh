@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the rule tests and the simulation at the same time.
+# Runs the rule tests, the simulation and a playthrough of the real scene at the same time.
 #   ./test.sh [project folder]
 set -euo pipefail
 project="$(realpath "${1:-$(dirname "$0")}")"
@@ -15,9 +15,11 @@ run() {
 
 run run_tests "TESTS PASSED" & tests=$!
 run run_simulation "SIMULATION PASSED" & simulation=$!
+run run_playthrough "PLAYTHROUGH PASSED" & playthrough=$!
 status=0
 wait "$tests" || status=1
 wait "$simulation" || status=1
-cat "$logs/run_tests" "$logs/run_simulation"
+wait "$playthrough" || status=1
+cat "$logs/run_tests" "$logs/run_simulation" "$logs/run_playthrough"
 (( status == 0 )) || echo "FOUT: tests mislukt" >&2
 exit "$status"

@@ -2,6 +2,9 @@
 extends SceneTree
 
 const Rules := preload("res://scripts/rules/game_rules.gd")
+const Settings := preload("res://scripts/view/settings.gd")
+const AnimalData := preload("res://scripts/view/animal_data.gd")
+const AnimalLibrary := preload("res://scripts/view/animal_library.gd")
 const TestAnimals := preload("res://tests/test_animals.gd")
 
 const CATEGORY_FACES: Dictionary[int, int] = {
@@ -231,3 +234,36 @@ func test_equal_length_both_win() -> void:
 		game.pick(find_tile(game, -1, false))
 	check(game.pieces == [6, 6], "both crocodiles have 6 pieces")
 	check(game.winners() == [0, 1], "both players win")
+
+
+func test_animal_files() -> void:
+	var all: Dictionary[StringName, AnimalData] = AnimalLibrary.load_all()
+	check(all.size() >= 6, "at least six animals")
+	for id: StringName in all:
+		check(not id.is_empty() and all[id].model != null, "%s has an id and a model" % id)
+	for game_seed: int in 20:
+		var chosen: Array[Rules.Animal] = AnimalLibrary.choose(all, game_seed)
+		var ids: Dictionary = {}
+		var per_category: Array[int] = [0, 0, 0]
+		for animal: Rules.Animal in chosen:
+			ids[animal.id] = true
+			per_category[animal.category] += 1
+			check(all[animal.id].category == animal.category, "category of %s" % animal.id)
+		check(ids.size() == 6 and per_category == [2, 2, 2], "two different animals per category")
+
+
+func test_settings() -> void:
+	var path: String = "user://test_settings.cfg"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	check(Settings.new(path).stealing_enabled, "stealing is on by default")
+	var settings: Settings = Settings.new(path)
+	settings.stealing_enabled = false
+	settings.save()
+	check(not Settings.new(path).stealing_enabled, "setting is remembered")
+	var file: ConfigFile = ConfigFile.new()
+	file.load(path)
+	check(file.get_value("meta", "version") == Settings.VERSION, "version is stored")
+	file.set_value("meta", "version", Settings.VERSION + 1)
+	file.save(path)
+	check(Settings.new(path).stealing_enabled, "unknown version gives the defaults")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))

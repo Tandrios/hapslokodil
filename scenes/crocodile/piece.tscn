@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxMesh" id="box"]
+
+[sub_resource type="StandardMaterial3D" id="mat0"]
+resource_name = "skin"
+
+[sub_resource type="StandardMaterial3D" id="mat1"]
+resource_name = "skin_dark"
+
+[node name="Piece" type="Node3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.86, 0, 0, 0, 0.4, 0, 0, 0, 0.94, 0, 0.2, 0)
+material_override = SubResource("mat0")
+mesh = SubResource("box")
+
+[node name="RidgeL" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.18, 0, 0, 0, 0.12, 0, 0, 0, 0.5, -0.2, 0.44, 0)
+material_override = SubResource("mat1")
+mesh = SubResource("box")
+
+[node name="RidgeR" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.18, 0, 0, 0, 0.12, 0, 0, 0, 0.5, 0.2, 0.44, 0)
+material_override = SubResource("mat1")
+mesh = SubResource("box")
+
+[node name="Seam" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8, 0, 0, 0, 0.28, 0, 0, 0, 1, 0, 0.15, 0)
+material_override = SubResource("mat1")
+mesh = SubResource("box")
+

@@ -1,0 +1,120 @@
+[gd_scene format=3]
+
+[sub_resource type="SphereMesh" id="ball"]
+radial_segments = 12
+rings = 6
+
+[sub_resource type="CylinderMesh" id="cyl"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 12
+rings = 0
+
+[sub_resource type="StandardMaterial3D" id="mat0"]
+albedo_color = Color(0.541, 0.310, 0.827, 1)
+
+[sub_resource type="StandardMaterial3D" id="mat1"]
+albedo_color = Color(1.000, 1.000, 1.000, 1)
+
+[sub_resource type="StandardMaterial3D" id="mat2"]
+albedo_color = Color(0.937, 0.435, 0.682, 1)
+
+[sub_resource type="StandardMaterial3D" id="mat3"]
+albedo_color = Color(0.231, 0.165, 0.290, 1)
+
+[sub_resource type="StandardMaterial3D" id="mat4"]
+albedo_color = Color(0.133, 0.133, 0.133, 1)
+
+[node name="Butterfly" type="Node3D"]
+
+[node name="TopL" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.5474, 0.2629, 0, -0.2911, 0.4945, 0, 0, 0, 0.12, -0.33, 0.2, 0.14)
+material_override = SubResource("mat0")
+mesh = SubResource("ball")
+
+[node name="TopDotL" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.24, 0, 0, 0, 0.22, 0, 0, 0, 0.08, -0.36, 0.23, 0.2)
+material_override = SubResource("mat1")
+mesh = SubResource("ball")
+
+[node name="LowL" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.4169, -0.2029, 0, 0.1944, 0.435, 0, 0, 0, 0.12, -0.27, -0.26, 0.14)
+material_override = SubResource("mat2")
+mesh = SubResource("ball")
+
+[node name="LowDotL" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.16, 0, 0, 0, 0.16, 0, 0, 0, 0.08, -0.29, -0.28, 0.2)
+material_override = SubResource("mat1")
+mesh = SubResource("ball")
+
+[node name="FeelerL" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.03654, -0.122, 0, 0.01627, 0.2741, 0, 0, 0, 0.04, -0.1, 0.5, 0.2)
+material_override = SubResource("mat3")
+mesh = SubResource("cyl")
+
+[node name="KnobL" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, -0.16, 0.63, 0.2)
+material_override = SubResource("mat3")
+mesh = SubResource("ball")
+
+[node name="TopR" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.5474, -0.2629, 0, 0.2911, 0.4945, 0, 0, 0, 0.12, 0.33, 0.2, 0.14)
+material_override = SubResource("mat0")
+mesh = SubResource("ball")
+
+[node name="TopDotR" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.24, 0, 0, 0, 0.22, 0, 0, 0, 0.08, 0.36, 0.23, 0.2)
+material_override = SubResource("mat1")
+mesh = SubResource("ball")
+
+[node name="LowR" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.4169, 0.2029, 0, -0.1944, 0.435, 0, 0, 0, 0.12, 0.27, -0.26, 0.14)
+material_override = SubResource("mat2")
+mesh = SubResource("ball")
+
+[node name="LowDotR" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.16, 0, 0, 0, 0.16, 0, 0, 0, 0.08, 0.29, -0.28, 0.2)
+material_override = SubResource("mat1")
+mesh = SubResource("ball")
+
+[node name="FeelerR" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.03654, 0.122, 0, -0.01627, 0.2741, 0, 0, 0, 0.04, 0.1, 0.5, 0.2)
+material_override = SubResource("mat3")
+mesh = SubResource("cyl")
+
+[node name="KnobR" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0.16, 0.63, 0.2)
+material_override = SubResource("mat3")
+mesh = SubResource("ball")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.17, 0, 0, 0, 0.78, 0, 0, 0, 0.2, 0, -0.04, 0.2)
+material_override = SubResource("mat3")
+mesh = SubResource("ball")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.25, 0, 0, 0, 0.24, 0, 0, 0, 0.22, 0, 0.34, 0.24)
+material_override = SubResource("mat3")
+mesh = SubResource("ball")
+
+[node name="EyeL" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.09, 0, 0, 0, 0.09, 0, 0, 0, 0.063, -0.06, 0.36, 0.34)
+material_override = SubResource("mat1")
+mesh = SubResource("ball")
+
+[node name="PupilL" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.045, 0, 0, 0, 0.045, 0, 0, 0, 0.036, -0.06, 0.36, 0.3652)
+material_override = SubResource("mat4")
+mesh = SubResource("ball")
+
+[node name="EyeR" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.09, 0, 0, 0, 0.09, 0, 0, 0, 0.063, 0.06, 0.36, 0.34)
+material_override = SubResource("mat1")
+mesh = SubResource("ball")
+
+[node name="PupilR" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.045, 0, 0, 0, 0.045, 0, 0, 0, 0.036, 0.06, 0.36, 0.3652)
+material_override = SubResource("mat4")
+mesh = SubResource("ball")
+
