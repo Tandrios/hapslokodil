@@ -48,11 +48,7 @@ echo "== Importeren"
 "$GODOT" --headless --path "$work/project" --import
 
 echo "== Tests"
-if [[ -f tests/run_tests.gd ]]; then
-	"$GODOT" --headless --path "$work/project" --script res://tests/run_tests.gd
-else
-	echo "Nog geen tests aanwezig (komen bij mijlpaal 1)."
-fi
+./test.sh "$work/project"
 
 echo "== Exporteren: $name (code $code)"
 set -a

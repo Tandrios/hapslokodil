@@ -14,9 +14,13 @@ De spelregels en afspraken staan in [CLAUDE.md](CLAUDE.md).
 
 Wijzig deze niet zonder overleg.
 
+## Testen
+
+`./test.sh` draait de tests van de spelregels en een simulatie van 1000 willekeurige spellen.
+
 ## Bouwen
 
-`./build.sh` maakt een ondertekende APK in `build/` en controleert de handtekening, het app-ID, de versie en dat er geen internetrecht in zit.
+`./build.sh` draait eerst de tests, maakt dan een ondertekende APK in `build/` en controleert de handtekening, het app-ID, de versie en dat er geen internetrecht in zit.
 De versienaam komt uit de Git-tag, de versiecode is het aantal commits. Niet-gecommitte wijzigingen geven `-dirty` in de naam.
 
 Nodig buiten de repository:
