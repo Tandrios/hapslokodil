@@ -1,5 +1,8 @@
 """Makes all game sounds from scratch (own work, no recordings).
 
+Every animal has its own instrument: lion tuba, elephant trombone, shark double bass,
+octopus marimba, parrot flute, butterfly bells.
+
     python3 tools/sound/make_sounds.py
 """
 import math
@@ -77,20 +80,58 @@ def glide(*points):
     return at
 
 
-def voice(length, pitch, formants, rough=0.0, seed=1, attack=0.03, release=0.08):
-    """A cartoon voice: a buzzing tone through two or three mouth resonances."""
-    rng = random.Random(seed)
-    buzz = []
-    phase = 0.0
-    wobble = 0.0
-    for i in range(int(length * RATE)):
-        x = i / (length * RATE)
-        wobble += 0.004 * (rng.uniform(-1, 1) - wobble * 0.2)
-        phase += (pitch(x) if callable(pitch) else pitch) * (1 + rough * wobble * 6) / RATE
-        saw = 2 * (phase % 1) - 1
-        buzz.append((saw + rough * 0.5 * rng.uniform(-1, 1)) * envelope(i / RATE, length, attack, release))
-    layers = [band(buzz, frequency, 5) for frequency, _ in formants]
-    return [sum(level * layer[i] for (_, level), layer in zip(formants, layers)) for i in range(len(buzz))]
+def play(notes, harmonics, attack=0.02, release=0.08, decay=0.0, damping=0.0, vibrato=0.0, breath=0.0):
+    """Plays (start, length, pitch) notes on one instrument.
+
+    pitch: number or glide. damping: how much faster the high harmonics fade.
+    Two slightly different voices together sound warmer than one.
+    """
+    end = max(start + length for start, length, _ in notes)
+    out = silence(end + 0.02)
+    for start, length, pitch in notes:
+        for detune, level in ((0.9985, 0.5), (1.0015, 0.5)):
+            phase = 0.0
+            offset = int(start * RATE)
+            for i in range(int(length * RATE)):
+                t = i / RATE
+                frequency = (pitch(t / length) if callable(pitch) else pitch) * detune
+                frequency *= 1 + vibrato * math.sin(TAU * 5.2 * t) * min(1, t / 0.25)
+                phase += TAU * frequency / RATE
+                opening = min(1.0, t / (attack * 3))
+                value = 0.0
+                for number, strength in enumerate(harmonics, 1):
+                    # Nothing above 3.5 kHz: that is what sounds tinny on a phone.
+                    fade = max(0.0, min(1.0, (3500 - frequency * number) / 1200))
+                    if fade > 0:
+                        value += strength * fade * opening ** (0.35 * (number - 1)) * math.exp(-damping * number * t) * math.sin(phase * number)
+                out[offset + i] += level * value * envelope(t, length, attack, release) * math.exp(-decay * t)
+        if breath:
+            air = band(noise(length, int(start * 999) + 5, attack, release), pitch(0.5) if callable(pitch) else pitch, 2)
+            for i, value in enumerate(air):
+                out[int(start * RATE) + i] += breath * value
+    return out
+
+
+def room(samples, level=0.22):
+    """A little echo, as if played in a small wooden room."""
+    out = samples + silence(0.25)
+    dull = 0.0
+    dry = list(out)
+    for delay, strength in ((0.031, 1.0), (0.047, 0.8), (0.071, 0.6), (0.103, 0.45), (0.149, 0.3)):
+        offset = int(delay * RATE)
+        dull = 0.0
+        for i in range(offset, len(out)):
+            dull += 0.25 * (dry[i - offset] - dull)
+            out[i] += level * strength * dull
+    return out
+
+
+BRASS = [1, 0.8, 0.6, 0.42, 0.28, 0.18, 0.11, 0.07, 0.04]
+REED = [1, 0.12, 0.55, 0.1, 0.28, 0.06, 0.12]
+FLUTE = [1, 0.3, 0.1, 0.03]
+BASS = [1, 0.75, 0.5, 0.3, 0.2, 0.12, 0.08]
+WOOD = [1, 0.08, 0.05, 0.2]
+BELL = [1, 0.25, 0.1, 0.12]
 
 
 def knock(pitch, seed, level=1.0):
@@ -129,36 +170,40 @@ def make():
     boing = lambda f: tone(0.32, lambda x: f * (1 + 0.16 * math.sin(TAU * 4.5 * x) * (1 - x)) * (1 - 0.18 * x), ((1, 1), (2, 0.35), (3, 0.12)), 0.006, 0.12, 4)
     sounds["oops"] = mix(0.75, (0, 0.9, boing(392)), (0.27, 1, boing(262)))
     sounds["bite"] = crunch(20)
-    sounds["swallow"] = mix(1.0, (0, 1, tone(0.2, glide((0, 330), (0.7, 120), (1, 150)), ((1, 1), (2, 0.3)), 0.01, 0.05)), (0.17, 0.8, bubble(170, 0.13)),
-                            (0.55, 0.9, voice(0.34, glide((0, 105), (0.4, 88), (1, 70)), ((420, 1), (900, 0.5)), 0.8, 5)))
-    giggles = [(0.02 + 0.15 * k, 1 - 0.08 * k, voice(0.11, glide((0, 520 - 22 * k), (1, 400 - 20 * k)), ((750, 1), (1700, 0.6), (2600, 0.2)), 0.15, k, 0.012, 0.05)) for k in range(5)]
-    sounds["laugh"] = mix(0.95, *giggles)
-    sounds["toothache"] = mix(0.95, (0, 1, voice(0.85, glide((0, 330), (0.25, 430), (1, 210)), ((760, 1), (1150, 0.7), (2500, 0.15)), 0.12, 9, 0.04, 0.3)))
+    sounds["swallow"] = room(mix(0.95, (0, 1, tone(0.2, glide((0, 330), (0.7, 120), (1, 150)), ((1, 1), (2, 0.3)), 0.01, 0.05)), (0.17, 0.8, bubble(170, 0.13)),
+                                 (0.55, 0.8, play([(0, 0.26, glide((0, 116), (0.3, 104), (1, 78)))], BRASS, 0.02, 0.1))), 0.12)
+    sounds["laugh"] = room(play([(0.13 * k, 0.11, glide((0, f), (1, f * 0.9))) for k, f in enumerate((523, 440, 494, 415, 440, 370))], REED, 0.01, 0.04))
+    sounds["toothache"] = room(play([(0, 0.32, glide((0, 294), (1, 277))), (0.34, 0.75, glide((0, 262), (0.4, 247), (1, 196)))], BRASS[:6], 0.04, 0.2, vibrato=0.018))
     sounds["choose"] = mix(0.45, (0, 0.8, note(523, 0.3)), (0.09, 0.9, note(784, 0.34)))
     sounds["count"] = note(392, 0.5)
     song = [(0, 523), (0.14, 659), (0.28, 784), (0.42, 1047), (0.7, 784), (0.84, 1047)]
-    parts = [(s, 0.8, note(f, 0.7)) for s, f in song] + [(0.84, 0.5, note(f, 1.2)) for f in (523, 659, 1319)]
-    for k in range(7):
-        parts.append((0.5 + 0.21 * k + 0.05 * rng.random(), 0.32, voice(0.3, glide((0, 300 + 45 * (k % 4)), (0.5, 480 + 50 * (k % 3)), (1, 380)), ((700, 1), (1200, 0.7)), 0.2, 30 + k, 0.04, 0.12)))
+    parts = [(s, 0.6, note(f, 0.7)) for s, f in song]
+    parts.append((0, 0.55, play([(0, 0.13, 262), (0.14, 0.13, 330), (0.28, 0.13, 392), (0.42, 0.26, 523), (0.7, 0.13, 392), (0.84, 1.1, 523)], BRASS, 0.02, 0.25, vibrato=0.006)))
+    parts += [(0.84, 0.35, play([(0, 1.1, f)], BRASS[:6], 0.03, 0.4)) for f in (330, 392)]
     for k in range(26):
         parts.append((0.6 + 0.055 * k + 0.02 * rng.random(), 0.25, band(noise(0.03, 100 + k, 0.001, 0.02, 80), rng.uniform(1100, 1900))))
     sounds["cheer"] = mix(2.4, *parts)
-    # Animals: cheerful, never scary.
-    sounds["animals/lion"] = voice(0.95, glide((0, 110), (0.3, 165), (1, 88)), ((480, 1), (850, 0.7), (1900, 0.15)), 1.0, 11, 0.12, 0.35)
-    sounds["animals/elephant"] = mix(0.95, (0, 1, voice(0.9, glide((0, 330), (0.2, 520), (0.65, 600), (1, 430)), ((900, 1), (1500, 0.9), (2600, 0.4)), 0.45, 12, 0.05, 0.2)))
-    sounds["animals/shark"] = mix(0.95, *[(0.02 + 0.07 * k, 0.6, bubble(rng.uniform(260, 620))) for k in range(7)], (0.58, 0.8, crunch(40)))
-    sounds["animals/octopus"] = mix(0.95, *[(0.02 + 0.17 * k, 1, tone(0.16, glide((0, f), (0.5, f * 0.62), (1, f * 1.5)), ((1, 1), (2, 0.25)), 0.012, 0.06)) for k, f in enumerate((300, 240, 340, 220, 390))])
-    sounds["animals/parrot"] = mix(0.95, (0, 1, voice(0.2, glide((0, 900), (0.4, 1350), (1, 800)), ((1500, 1), (2700, 0.7)), 0.5, 13, 0.01, 0.06)), (0.27, 1, voice(0.42, glide((0, 800), (0.25, 1300), (1, 650)), ((1400, 1), (2600, 0.7)), 0.6, 14, 0.015, 0.14)))
-    flutter = [(0.045 * k, 0.7, band(noise(0.04, 60 + k, 0.012, 0.02), 700 + 40 * (k % 2))) for k in range(17)]
-    sounds["animals/butterfly"] = mix(1.15, *flutter, *[(0.08 + 0.13 * k, 0.3, note(f, 0.45)) for k, f in enumerate((1047, 1319, 1175, 1568, 2093))])
+    # Every animal has its own instrument and tune, all in the same key.
+    sounds["animals/lion"] = room(play([(0, 0.15, 131), (0.18, 0.11, 131), (0.32, 0.72, 175)], BRASS, 0.035, 0.2, vibrato=0.006))
+    sounds["animals/elephant"] = room(play([(0, 0.5, glide((0, 175), (0.7, 262), (1, 262))), (0.53, 0.12, 220), (0.68, 0.5, glide((0, 262), (0.35, 349), (1, 349)))], BRASS[:7], 0.03, 0.14, vibrato=0.012))
+    sounds["animals/shark"] = room(mix(1.3, (0, 1, play([(0, 0.2, 110), (0.2, 0.2, 131), (0.4, 0.2, 147), (0.6, 0.2, 165)], BASS, 0.006, 0.05, 4, 2)),
+                                       (0.82, 1, play([(0, 0.4, 175), (0, 0.4, 262), (0, 0.4, 349)], BASS, 0.006, 0.15, 5, 2))))
+    sounds["animals/octopus"] = room(mix(1.2, (0, 1, play([(0, 0.3, 262), (0.12, 0.3, 349), (0.32, 0.3, 294), (0.44, 0.3, 392), (0.64, 0.3, 330), (0.76, 0.44, 440)], WOOD, 0.004, 0.1, 9, 3)),
+                                         (0.2, 0.18, bubble(230)), (0.52, 0.18, bubble(280))))
+    sounds["animals/parrot"] = room(play([(0, 0.1, 698), (0.11, 0.1, 880), (0.22, 0.1, 698), (0.33, 0.1, 880), (0.48, 0.55, glide((0, 698), (0.18, 1047), (0.7, 1047), (1, 932)))], FLUTE, 0.018, 0.07, vibrato=0.01, breath=0.12))
+    sounds["animals/butterfly"] = room(play([(0.11 * k, 0.55, f) for k, f in enumerate((698, 880, 1047, 880, 1175, 1397))], BELL, 0.006, 0.2, 5, 2), 0.3)
     return sounds
 
 
 def save(name, samples):
-    # Same average loudness for every sound, with a limit on the peaks.
+    # Same loudness for every sound, measured without the low tones that a phone hardly plays.
+    heard, low = [], 0.0
+    for value in samples:
+        low += 0.055 * (value - low)
+        heard.append(value - low)
     window = RATE // 20
-    loudest = max(math.sqrt(sum(v * v for v in samples[i:i + window]) / window) for i in range(0, max(1, len(samples) - window), window // 2))
-    gain = min(0.17 / loudest, 0.65 / max(abs(v) for v in samples))
+    loudest = max(math.sqrt(sum(v * v for v in heard[i:i + window]) / window) for i in range(0, max(1, len(heard) - window), window // 2))
+    gain = min(0.13 / loudest, 0.65 / max(abs(v) for v in samples))
     data = [v * gain for v in samples]
     for i in range(min(64, len(data))):
         data[i] *= i / 64
