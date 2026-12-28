@@ -84,6 +84,8 @@ func _mesh(outline: PackedVector2Array, step: float, lift: float) -> ArrayMesh:
 	var pts := PackedVector2Array(); var n := outline.size()
 	for i in n:
 		var a := outline[i]; var b := outline[(i + 1) % n]; var k := maxi(1, ceili(a.distance_to(b) / minf(step, 0.09)))
+		# Many points on one straight outer edge give a ragged edge.
+		if lift == 0.0 and open_y.is_empty(): k = 1
 		for s in k: pts.append(a.lerp(b, float(s) / k))
 	for off: float in [-maxf(r * 0.06, 0.008 + step * 0.03), -maxf(r * 0.2, 0.02 + step * 0.06), -maxf(r * 0.45, 0.04 + step * 0.09)]:
 		for q in Geometry2D.offset_polygon(outline, off):

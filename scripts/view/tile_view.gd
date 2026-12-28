@@ -63,17 +63,11 @@ func wiggle() -> void:
 	await tween.finished
 
 
-## Hands over the animal, so it can move to a crocodile.
-func release_animal(new_parent: Node3D) -> Node3D:
-	_model.reparent(new_parent)
-	return _model
-
-
-func vanish() -> void:
-	var tween: Tween = create_tween()
-	tween.tween_property(self, "scale", Vector3.ONE * 0.01, 0.25)
-	await tween.finished
+## Hands over the whole card with the animal, so a crocodile can eat it.
+func release_card(new_parent: Node3D) -> Node3D:
+	_body.reparent(new_parent)
 	visible = false
+	return _body
 
 
 func _flip(angle: float) -> void:

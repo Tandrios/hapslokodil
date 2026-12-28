@@ -177,27 +177,21 @@ func _play_pick(picked: Rules.PickResult) -> void:
 
 
 func _show_meal(tile: TileView, crocodile: CrocodileView) -> void:
-	var animal: Node3D = tile.release_animal(_pieces_root)
-	tile.vanish()
-	crocodile.open_mouth()
-	await _fly(animal, crocodile.mouth_position(), 0.35)
-	animal.queue_free()
-	crocodile.add_piece()
-	crocodile.chew()
-	await _arrange_crocodiles()
-	await _pause(0.3)
+	await crocodile.eat(tile.release_card(_pieces_root))
+	await _show_growth(crocodile)
 
 
 func _show_steal(player: int) -> void:
 	var piece: Node3D = crocodiles[1 - player].release_piece(_pieces_root)
 	crocodiles[1 - player].shake_head()
-	crocodiles[player].open_mouth()
-	await _fly(piece, crocodiles[player].mouth_position(), 0.5)
-	piece.queue_free()
-	crocodiles[player].add_piece()
-	crocodiles[player].chew()
+	await crocodiles[player].eat(piece)
+	await _show_growth(crocodiles[player])
+
+
+func _show_growth(crocodile: CrocodileView) -> void:
+	crocodile.add_piece()
 	await _arrange_crocodiles()
-	await _pause(0.5)
+	await crocodile.swallow()
 
 
 func _show_ending() -> void:
@@ -259,17 +253,6 @@ func _arrange_crocodiles() -> void:
 	var piece_length: float = CrocodileView.piece_length_for(longest)
 	crocodiles[0].arrange(piece_length)
 	await crocodiles[1].arrange(piece_length)
-
-
-func _fly(node: Node3D, target: Vector3, end_scale: float) -> void:
-	var from: Vector3 = node.global_position
-	var from_scale: Vector3 = node.scale
-	var move: Callable = func(t: float) -> void:
-		node.global_position = from.lerp(target, t) + Vector3.UP * sin(PI * t) * 1.5
-		node.scale = from_scale.lerp(from_scale * end_scale, t)
-	var tween: Tween = create_tween()
-	tween.tween_method(move, 0.0, 1.0, 0.7).set_trans(Tween.TRANS_SINE)
-	await tween.finished
 
 
 func _pause(seconds: float) -> void:
