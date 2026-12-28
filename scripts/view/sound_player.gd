@@ -11,6 +11,8 @@ const TOOTHACHE: AudioStream = preload("res://assets/sounds/toothache.wav")
 const CHOOSE: AudioStream = preload("res://assets/sounds/choose.wav")
 const COUNT: AudioStream = preload("res://assets/sounds/count.wav")
 const CHEER: AudioStream = preload("res://assets/sounds/cheer.wav")
+## Softer than the files themselves, in decibels: about half as loud.
+const VOLUME: float = -9.0
 ## A cheerful scale of five notes, in half tones above the first one.
 const SCALE: Array[int] = [0, 2, 4, 7, 9]
 
@@ -19,6 +21,7 @@ func _ready() -> void:
 	var voices: AudioStreamPolyphonic = AudioStreamPolyphonic.new()
 	voices.polyphony = 12
 	stream = voices
+	volume_db = VOLUME
 	play()
 
 
